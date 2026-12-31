@@ -1,0 +1,228 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Sketch",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["version", "unit", "geometries", "constraints", "expressions", "dimensions"],
+    "default": { "version": 2, "unit": "mm", "geometries": {}, "constraints": {}, "expressions": {}, "dimensions": {} },
+    "properties": {
+        "version": { "const": 2 },
+        "unit": { "const": "mm" },
+        "geometries": { "$ref": "#/definitions/Geometries" },
+        "constraints": { "$ref": "#/definitions/Constraints" },
+        "expressions": { "$ref": "#/definitions/Expressions" },
+        "dimensions": { "$ref": "#/definitions/Dimensions" }
+    },
+    "definitions": {
+        "Geometries": {
+            "type": "object",
+            "propertyNames": { "pattern": "^[\\w-]+$" },
+            "additionalProperties": { "$ref": "#/definitions/Geometry" }
+        },
+        "Constraints": {
+            "type": "object",
+            "propertyNames": { "pattern": "^[\\w-]+$" },
+            "additionalProperties": { "$ref": "#/definitions/Constraint" }
+        },
+        "Expressions": {
+            "type": "object",
+            "propertyNames": { "pattern": "^[\\w-]+$" },
+            "additionalProperties": { "$ref": "#/definitions/Expression" }
+        },
+        "Dimensions": {
+            "type": "object",
+            "propertyNames": { "pattern": "^[\\w-]+$" },
+            "additionalProperties": { "$ref": "#/definitions/Dimension" }
+        },
+        "Geometry": {
+            "anyOf": [
+                { "$ref": "#/definitions/Point" },
+                { "$ref": "#/definitions/Line" },
+                { "$ref": "#/definitions/Circle" },
+                { "$ref": "#/definitions/Arc" }
+            ]
+        },
+        "Point": {
+            "type": "object",
+            "required": ["type", "x", "y"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "point" },
+                "x": { "type": "number" },
+                "y": { "type": "number" }
+            }
+        },
+        "Line": {
+            "type": "object",
+            "required": ["type", "start", "end"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "line" },
+                "start": { "type": "string" },
+                "end": { "type": "string" }
+            }
+        },
+        "Circle": {
+            "type": "object",
+            "required": ["type", "center", "radius"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "circle" },
+                "center": { "type": "string" },
+                "radius": { "type": "number", "minimum": 0.000001 }
+            }
+        },
+        "Arc": {
+            "description": "Counterclockwise trim of a circle; the start and sweep angles are in radians.",
+            "type": "object",
+            "required": ["type", "center", "radius", "startAngle", "sweepAngle"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "arc" },
+                "center": { "type": "string" },
+                "radius": { "type": "number", "minimum": 0.000001 },
+                "startAngle": { "type": "number" },
+                "sweepAngle": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 6.283185307179586 }
+            }
+        },
+        "Relation": {
+            "enum": [
+                "horizontal",
+                "vertical",
+                "coincident",
+                "collinear",
+                "parallel",
+                "perpendicular",
+                "fixed",
+                "horizontalAlignment",
+                "verticalAlignment",
+                "pointOnCurve",
+                "midpoint",
+                "tangent",
+                "concentric",
+                "equalLength",
+                "equalRadius"
+            ]
+        },
+        "Constraint": {
+            "type": "object",
+            "required": ["type", "refs"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "$ref": "#/definitions/Relation" },
+                "refs": {
+                    "description": "Geometry IDs. Point operands in coincidence, alignment, point-on-curve, and midpoint relations may reference @origin (the fixed sketch origin), <arcId>:start, <arcId>:end, or <arcId>:mid.",
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": { "type": "string", "pattern": "^(?:@origin|[\\w-]+(?::(?:start|end|mid))?)$" }
+                }
+            }
+        },
+        "Dimension": {
+            "anyOf": [
+                { "$ref": "#/definitions/LengthDimension" },
+                { "$ref": "#/definitions/DistanceDimension" },
+                { "$ref": "#/definitions/AngleDimension" },
+                { "$ref": "#/definitions/RadiusDimension" }
+            ]
+        },
+        "DimensionFormula": {
+            "description": "ID of the dimension's own expression. An inline string is accepted in older v2 sketches.",
+            "anyOf": [
+                { "type": "string" },
+                {
+                    "type": "object",
+                    "required": ["expressionId"],
+                    "additionalProperties": false,
+                    "properties": {
+                        "expressionId": { "type": "string", "pattern": "^[\\w-]+$" }
+                    }
+                }
+            ]
+        },
+        "DimensionPlacement": {
+            "description": "Annotation handle offset in millimeters, in model X/Y axes, relative to the linear witnesses' midpoint, the angle vertex, or the circle center. Absent for the default placement.",
+            "type": "object",
+            "required": ["x", "y"],
+            "additionalProperties": false,
+            "properties": {
+                "x": { "type": "number" },
+                "y": { "type": "number" }
+            }
+        },
+        "LengthDimension": {
+            "description": "Driving length of one line segment in millimeters.",
+            "type": "object",
+            "required": ["type", "refs", "formula", "offset"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "length" },
+                "refs": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 1 },
+                "formula": { "$ref": "#/definitions/DimensionFormula" },
+                "offset": { "type": "number" },
+                "placement": { "$ref": "#/definitions/DimensionPlacement" }
+            }
+        },
+        "DistanceDimension": {
+            "description": "Positive distance in millimeters between two points, a point and the supporting line of a segment, or two segments with an existing parallel relation. @origin can be used as a point operand.",
+            "type": "object",
+            "required": ["type", "refs", "formula", "offset"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "distance" },
+                "refs": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                },
+                "formula": { "$ref": "#/definitions/DimensionFormula" },
+                "offset": { "type": "number" },
+                "placement": { "$ref": "#/definitions/DimensionPlacement" }
+            }
+        },
+        "AngleDimension": {
+            "description": "Unsigned angle from 0 to 180 degrees between the directions of two distinct line segments.",
+            "type": "object",
+            "required": ["type", "refs", "formula", "offset"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "angle" },
+                "refs": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                },
+                "formula": { "$ref": "#/definitions/DimensionFormula" },
+                "offset": { "type": "number" },
+                "placement": { "$ref": "#/definitions/DimensionPlacement" }
+            }
+        },
+        "RadiusDimension": {
+            "description": "Driving radius of one circle or circular arc in millimeters.",
+            "type": "object",
+            "required": ["type", "refs", "formula", "offset"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "radius" },
+                "refs": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 1 },
+                "formula": { "$ref": "#/definitions/DimensionFormula" },
+                "offset": { "type": "number" },
+                "placement": { "$ref": "#/definitions/DimensionPlacement" }
+            }
+        },
+        "Expression": {
+            "type": "object",
+            "required": ["type", "name", "formula"],
+            "additionalProperties": false,
+            "properties": {
+                "type": { "const": "expression" },
+                "name": { "type": "string" },
+                "formula": { "type": "string" }
+            }
+        }
+    }
+}

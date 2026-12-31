@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+body {
+    font:
+        14px/1.5 'Segoe UI',
+        'Microsoft YaHei',
+        sans-serif;
+    color: #223651;
+}
+.canvas {
+    @apply relative min-w-0 overflow-hidden touch-none bg-slate-50;
+    background-image: radial-gradient(circle at 1px 1px, #c5d2e2 1px, transparent 1.3px);
+}
+.hint,
+.coords {
+    @apply pointer-events-none absolute rounded-md border border-slate-200 bg-white/90 px-3 py-1.5 text-slate-500;
+}
+.hint {
+    @apply top-1/4 left-1/2 w-max max-w-[95%] -translate-x-1/2 text-center;
+}
+.coords {
+    @apply bottom-3 left-3 font-mono text-xs;
+}

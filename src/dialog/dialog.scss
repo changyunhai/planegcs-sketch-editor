@@ -1,0 +1,27 @@
+.sketch-panel {
+    pointer-events: none;
+
+    .ant-modal {
+        pointer-events: auto;
+        margin-right: 16px;
+        top: min(132px, 20dvh);
+    }
+}
+
+.ant-modal-root .ant-modal-wrap.sketch-panel-anchored {
+    position: absolute;
+    overflow: hidden;
+
+    .ant-modal {
+        top: 8px;
+        margin: 0 8px;
+        max-width: calc(100% - 16px);
+    }
+}
+
+.sketch-dialog-handle {
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+    margin-right: 24px;
+}
