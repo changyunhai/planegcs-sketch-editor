@@ -1,0 +1,53 @@
+{
+    "name": "sketch-editor",
+    "private": true,
+    "license": "MIT",
+    "type": "module",
+    "packageManager": "pnpm@10.33.0",
+    "scripts": {
+        "version": "node -e \"console.log('export default [\\'' + new Date().toISOString().slice(0, 10) + '\\'];');\" > src/version.ts",
+        "dev": "pnpm run version && vite",
+        "schema": "json2ts --no-format -i src/sketch.schema.json -o src/sketch.generated.d.ts && prettier --write src/sketch.generated.d.ts",
+        "prebuild": "pnpm run version && pnpm run schema",
+        "build": "tsc --noEmit && vite build",
+        "test": "vitest run",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "dependencies": {
+        "@salusoft89/planegcs": "1.3.0",
+        "ahooks": "^3.11.0",
+        "ajv": "^8.17.1",
+        "antd": "^6.0.0",
+        "dependency-graph": "^1.0.0",
+        "jotai": "^2.0.0",
+        "konva": "^10.0.0",
+        "lodash": "^4.17.21",
+        "lucide-react": "^1.96.0",
+        "mathjs": "^15.0.0",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+        "react-draggable": "^4.5.0",
+        "react-konva": "19.2.0",
+        "zustand": "^5.0.0"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.1.0",
+        "@types/lodash": "^4.17.0",
+        "@types/react": "^19.2.0",
+        "@types/react-dom": "^19.2.0",
+        "json-schema-to-typescript": "^15.0.0",
+        "prettier": "3.10.3",
+        "sass": "^1.0.0",
+        "tailwindcss": "^4.1.0",
+        "typescript": "latest",
+        "vite": "^7.3.0",
+        "vitest": "^4.0.0"
+    },
+    "pnpm": {
+        "onlyBuiltDependencies": [
+            "@parcel/watcher",
+            "esbuild"
+        ]
+    }
+}
