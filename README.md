@@ -6,6 +6,8 @@ English · [简体中文](README.zh-CN.md)
 
 Use the editor to explore parametric sketching, prototype a 2D profile, or see how geometric constraints and named dimensions work together. Solving runs in the browser; no backend service or account is required.
 
+**Live demo:** open <https://changyunhai.github.io/planegcs-sketch-editor/dist/index.html> directly in your browser to try the editor — no installation required.
+
 ## Features
 
 - **Sketch geometry:** Draw points, connected line segments, rectangles, circles, and circular arcs. Create an arc from three points or from its center and endpoints.
